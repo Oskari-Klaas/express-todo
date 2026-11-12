@@ -22,11 +22,23 @@ const readFile = (filename) => {
   })
 }
 
+const writeFile = (filename, data) => {
+  return new Promise((resolve, reject) => {
+    // get data from file
+    fs.writeFile(filename, data, 'utf8', err => {
+      if (err) {
+        console.error(err);
+        return;
+      }
+      resolve(true)
+    })
+  })
+}
+
 app.get('/', (req, res) => {
   //task list data from file
   readFile('./tasks.json')
     .then(tasks => {
-      console.log(tasks)
       res.render('index', {tasks: tasks})
     })
 })
@@ -54,21 +66,29 @@ app.post('/', (req, res) => {
       console.log(newTask)
       //add form sent task to tasks array
       tasks.push(newTask)
-      console.log(tasks)
       data = JSON.stringify(tasks, null, 2)
-      console.log(data)
-      fs.writeFile('./tasks.json', data, 'utf-8', err => {
-        if (err) {
-          console.error(err)
-          return;
-        } else {
-          console.log('saved')
-        }
+      writeFile('tasks.json', data)
         // redirect to / to see result
         res.redirect('/')
-      })
     })
 })
+
+app.get('/delete-task/:taskId', (req, res) => {
+  let deletedTaskId = parseInt(req.params.taskId)
+  readFile('./tasks.json')
+    .then(tasks => {
+      tasks.forEach((task, index) => {
+        if(task.id === deletedTaskId) {
+          tasks.splice(index, 1)
+        }
+      })
+      data = JSON.stringify(tasks, null, 2)
+      writeFile('./tasks.json', data)
+        //redirect to / to see result
+        res.redirect('/')
+      })
+})
+
 
 app.listen(3001, () => {
   console.log('Server is running on http://localhost:3001');

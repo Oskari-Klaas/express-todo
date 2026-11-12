@@ -67,6 +67,8 @@ app.post('/', (req, res) => {
         // redirect to / to see result
         res.redirect('/')
       })
+    })
+})
 
 app.listen(3001, () => {
   console.log('Server is running on http://localhost:3001');

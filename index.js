@@ -16,7 +16,7 @@ const readFile = (filename) => {
         return;
       }
       //task list data from file
-      const tasks = data.split("\n")
+      const tasks = JSON.parse(data)
       resolve(tasks)
     })
   })
@@ -24,7 +24,7 @@ const readFile = (filename) => {
 
 app.get('/', (req, res) => {
   //task list data from file
-  readFile('./tasks')
+  readFile('./tasks.json')
     .then(tasks => {
       console.log(tasks)
       res.render('index', {tasks: tasks})
@@ -37,18 +37,36 @@ app.post('/', (req, res) => {
   // tasks list data from file
   readFile('./tasks')
     .then(tasks => {
-      // add form sent task to task array
-      tasks.push(req.body.task)
-      const data = tasks.join("\n")
-      fs.writeFile('./tasks', data, (err) => {
+      // add new task
+      // create new id automatically
+      let index
+      if(tasks.length === 0)
+      {
+        index = 0
+      } else {
+        index = tasks[tasks.length-1].id + 1
+      }
+      // create task object
+      const newTask = {
+        "id": index,
+        "task" : req.body.task
+      }
+      console.log(newTask)
+      //add form sent task to tasks array
+      tasks.push(newTask)
+      console.log(tasks)
+      data = JSON.stringify(tasks, null, 2)
+      console.log(data)
+      fs.writeFile('./tasks.json', data, 'utf-8', err => {
         if (err) {
-          console.error(err);
+          console.error(err)
           return;
+        } else {
+          console.log('saved')
         }
+        // redirect to / to see result
         res.redirect('/')
       })
-    })
-})
 
 app.listen(3001, () => {
   console.log('Server is running on http://localhost:3001');

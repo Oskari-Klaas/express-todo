@@ -47,7 +47,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.post('/', (req, res) => {
   // tasks list data from file
-  readFile('./tasks')
+  readFile('./tasks.json')
     .then(tasks => {
       // add new task
       // create new id automatically
@@ -87,6 +87,13 @@ app.get('/delete-task/:taskId', (req, res) => {
         //redirect to / to see result
         res.redirect('/')
       })
+})
+
+app.get('/clear', (req,res) => {
+  writeFile('./tasks.json', '[]')
+    .then(() => {
+      res.redirect('/')
+    })
 })
 
 

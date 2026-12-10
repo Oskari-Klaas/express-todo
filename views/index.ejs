@@ -24,6 +24,20 @@
                             <% } %>
                             <span class="card-title">Todo List</span>
                             <div class="row">
+                                <% if(editTask) { %>
+                                    <form class="col s12" method="post" action="/update-task/<%= editTask.id %>">
+                                        <div class="row">
+                                            <div class="input-field col s12">
+                                                <input placeholder="Task" id="task" type="text" name="task">
+                                                <label for="task">Update task</label>
+                                            </div>
+                                        </div>
+                                        <input class="btn" type="submit" value="Edit task">
+                                    </form>
+                                    <form class="col s12" method="get" action="/">
+                                        <input class="btn" type="submit" value="Cancel">
+                                    </form>
+                                    <% } else { %>
                                 <form class="col s12" method="post" action="/">
                                     <div class="row">
                                         <div class="input-field col s12">
@@ -34,22 +48,26 @@
                                     <input class="btn" type="submit" value="Add Task">
                                 </form>
                             </div>
-                            <div class="card-action">
-                                <ul class="collection">
-                                <% tasks.forEach((task) => { %>
-                                    <li class="collection-item">
-                                        <%= task.task %>
-                                        <a href="delete-task/<%= task.id %>" class="secondary-content"><i class="material-icons">delete</i></a>
-                                    </li>
-                                <% }) %>
-                                </ul>
-                            <a href="/clear" class="btn">clear all</a>
+                        </div>
+                                <div class="card-action">
+                                        <ul class="collection">
+                                            <% tasks.forEach((task)=> { %>
+                                                <li class="collection-item">
+                                                    <%= task.task %>
+                                                        <a href="delete-task/<%= task.id %>" class="secondary-content"><i
+                                                                class="material-icons">delete</i></a>
+                                                        <a href="update-task/<%= task.id %>" class="secondary-content"><i
+                                                                class="material-icons">edit</i></a>
+                                                </li>
+                                                <% }) %>
+                                        </ul>
+                                        <a href="/clear" class="btn">clear all</a>
+                            <% } %>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
         <!-- compiled and minified Javascript -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
     </body>

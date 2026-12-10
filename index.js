@@ -41,7 +41,8 @@ app.get('/', (req, res) => {
     .then(tasks => {
       res.render('index', {
         tasks: tasks,
-        error: null
+        error: null,
+        editTask: null
       })
     })
 })
@@ -57,7 +58,8 @@ app.post('/', (req, res) => {
       .then(tasks => {
         res.render('index', {
           tasks: tasks,
-          error: error
+          error: error,
+          editTask: null
         })
       })
     } else {
@@ -101,6 +103,48 @@ app.get('/delete-task/:taskId', (req, res) => {
         //redirect to / to see result
         res.redirect('/')
       })
+})
+
+app.get('/update-task/:taskId', (req, res) => {
+  let updateTaskId = parseInt(req.params.taskId)
+  readFile('./tasks.json')
+    .then(tasks => {
+      tasks.forEach((task, index) => {
+        if(task.id === updateTaskId) {
+          res.render('index', {
+            tasks: tasks,
+            editTask: task,
+            error: null
+          })
+        }
+      })
+    })
+})
+
+app.post('/update-task/:taskId', (req, res) => {
+  //control if this is null
+  let error = null
+  let updateTaskId = parseInt(req.params.taskId)
+  if (req.body.task.trim().length == 0) {
+    error = 'please insert correct task data'
+    readFile('./tasks.json')
+      .then(tasks => {
+        res.render('index', {
+          tasks: tasks,
+          error: error,
+          editTask: tasks.find(t => t.id === updateTaskId)
+        })
+     })
+  } else {
+    readFile('./tasks.json').then(tasks => {
+      tasks.forEach((task) => {
+        if (task.id === updateTaskId)
+          task.task = req.body.task
+      })
+        data = JSON.stringify(tasks, null, 2)
+      writeFile('./tasks.json', data).then(() => { res.redirect('/')})
+    })
+  }
 })
 
 app.get('/clear', (req,res) => {
